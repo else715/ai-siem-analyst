@@ -2,7 +2,8 @@ numpy==2.2.6
 pandas==2.2.3
 scipy==1.15.3
 scikit-learn==1.6.1
-xgboost==3.0.2
+xgboost-cpu==3.0.2 ; sys_platform == "linux" and platform_machine == "x86_64"
+xgboost==3.0.2 ; sys_platform != "linux" or platform_machine != "x86_64"
 joblib==1.5.1
 kagglehub==0.3.12
 psutil==7.0.0

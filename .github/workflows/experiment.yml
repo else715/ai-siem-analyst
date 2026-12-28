@@ -20,13 +20,16 @@ jobs:
       OMP_NUM_THREADS: '2'
       PYTHONUNBUFFERED: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
           cache: pip
-      - run: python -m pip install -q kagglehub==0.3.12
-      - name: Verify public Kaggle source and raw columns
-        run: python dataset.py
+      - run: python -m pip install -q -r requirements.txt
+      - run: python -m pip install -q -r requirements-cpu.txt
+      - name: Check CPU dependencies
+        run: python -c "import torch, xgboost, sklearn, fastapi; print(torch.__version__, xgboost.__version__)"
+      - name: Validate raw data and splits
+        run: python audit.py
