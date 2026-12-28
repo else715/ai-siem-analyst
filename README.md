@@ -2,6 +2,10 @@
 
 This dissertation implementation scores network flows with XGBoost, Isolation Forest and a two-layer GraphSAGE network. A local analyst console shows each decision, its evidence and the held-out evaluation. The optional Elastic stack adds indexing, search and a Kibana dashboard. This branch runs independently of the [original case study](https://github.com/else715/ai-siem-analyst/tree/main).
 
+[Project ZIP with trained model](https://github.com/else715/ai-siem-analyst/actions/runs/52329264613/artifacts/18064926262) · [Verified results](https://github.com/else715/ai-siem-analyst/blob/mtech-hybrid-siem/experiments/PACKAGE.md) · [Screenshots](https://github.com/else715/ai-siem-analyst/actions/runs/52329264613/artifacts/18064616858) · [All three CI jobs](https://github.com/else715/ai-siem-analyst/actions/runs/52329264613)
+
+The linked package passed the Linux, Windows and Elastic checks. The ZIP and screenshots are scheduled to expire on 28 March 2027. Source and recorded evaluation results remain in this branch.
+
 ## Run the project on Windows
 
 1. Install [64-bit Python 3.11](https://www.python.org/downloads/windows/). No GPU is required.
