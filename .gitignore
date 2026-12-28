@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+data/
+artifacts/
+*.sqlite*
+.env
+*.joblib
+.pytest_cache/
+.ipynb_checkpoints/
