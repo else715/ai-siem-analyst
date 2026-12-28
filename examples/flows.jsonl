@@ -1,0 +1,3 @@
+{"event_id":"demo-01","srcip":"192.0.2.10","dstip":"198.51.100.20","sport":53317,"dsport":53,"service":"dns","proto":"udp","state":"CON","dur":0.001,"sbytes":78,"dbytes":123,"spkts":1,"dpkts":1,"sttl":31,"dttl":29,"sloss":0,"dloss":0,"origin":"synthetic"}
+{"event_id":"demo-02","srcip":"192.0.2.50","dstip":"203.0.113.4","dsport":80,"service":"http","proto":"tcp","state":"FIN","dur":0.32,"sbytes":2342,"dbytes":249,"spkts":12,"dpkts":8,"sttl":254,"dttl":252,"sloss":4,"dloss":1,"origin":"synthetic"}
+{"event_id":"demo-03","srcip":"192.0.2.11","dstip":"198.51.100.15","dsport":443,"service":"ssl","proto":"tcp","state":"FIN","dur":2.3,"sbytes":1680,"dbytes":12190,"spkts":14,"dpkts":20,"sttl":31,"dttl":29,"sloss":3,"dloss":4,"origin":"synthetic"}
