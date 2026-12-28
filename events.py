@@ -10,7 +10,7 @@ import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, AwareDatetime, field_validator
 
 from detector import NAMES
-from dataset import FEATURES, ENTITIES
+from dataset import FEATURES, ENTITIES, NUMERIC
 
 IP = IPv4Address | IPv6Address
 
@@ -60,8 +60,9 @@ class Flow(BaseModel):
 def score(model, events):
     rows = [e.record() for e in events]
     frame = pd.DataFrame(rows, columns=FEATURES + ENTITIES)
-    for k in ["sttl", "dttl", "sloss", "dloss"]:
-        frame[k] = pd.to_numeric(frame[k], errors="coerce")
+    # Mirror training precision so identical values take identical tree paths.
+    for k in NUMERIC:
+        frame[k] = pd.to_numeric(frame[k], errors="coerce").astype("float32")
     scores, classes, raw = model.predict(frame)
     for row, views, prediction, values in zip(rows, scores, classes, raw):
         fired = [name for name, v, threshold in zip(NAMES[:3], views, model.thresholds)

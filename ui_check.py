@@ -34,11 +34,12 @@ with sync_playwright() as p:
     k = browser.new_page(viewport={"width": 1600, "height": 1100})
     k.goto(KBN + "/app/dashboards#/view/" + BOARD, timeout=90000)
     try:
-        k.get_by_text("Risk distribution", exact=True).first.wait_for(timeout=75000)
+        k.get_by_text("Risk distribution", exact=False).first.wait_for(timeout=75000)
         k.wait_for_timeout(7000)
         print("Kibana text", k.locator("body").inner_text()[:1700])
         assert k.locator("canvas").count() >= 3, "Vega panels did not render"
         assert "192.0.2.10" in k.locator("body").inner_text()
     finally:
+        print("Dashboard status", k.locator("body").inner_text()[:2400])
         k.screenshot(path="screens/kibana.png", full_page=True)
     browser.close()

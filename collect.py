@@ -2,6 +2,7 @@
 import argparse
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import time
 
@@ -44,7 +45,7 @@ def from_file(path, follow, context=None):
 
 
 def test_flows(n, root=None):
-    report = json.loads((Path("artifacts") / "metrics.json").read_text(encoding="utf8"))
+    report = json.loads((Path(os.getenv("MODEL_DIR", "artifacts")) / "metrics.json").read_text(encoding="utf8"))
     d, _ = read_data(root)
     idx = split(d, report["held_out"])["test"]
     sample = d.iloc[idx].sample(n=min(n, len(idx)), random_state=report["seed"])

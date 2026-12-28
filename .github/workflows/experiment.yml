@@ -4,7 +4,9 @@ on:
     branches: [mtech-hybrid-siem]
     paths:
       - '**.py'
-      - 'requirements.txt'
+      - 'requirements*.txt'
+      - 'Start.cmd'
+      - 'examples/**'
       - '.github/workflows/experiment.yml'
       - 'web/**'
       - 'elastic/**'
@@ -43,18 +45,84 @@ jobs:
           path: artifacts/
           if-no-files-found: error
           retention-days: 90
-      - name: Launch Elastic and local analyst service
+      - name: Assemble source, model and measured reports
+        run: python package_project.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Hybrid-SIEM-project
+          path: package/
+          if-no-files-found: error
+          retention-days: 90
+
+  windows:
+    needs: experiment
+    runs-on: windows-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: Hybrid-SIEM-project
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Validate extracted Windows distribution
+        shell: cmd
+        run: Start.cmd --prepare-only
+      - name: Start and probe local API
+        shell: pwsh
+        run: |
+          $app = Start-Process -FilePath ".\.venv\Scripts\python.exe" -ArgumentList "-m", "uvicorn", "app:app", "--host", "127.0.0.1" -WindowStyle Hidden -PassThru
+          try {
+            for ($n=0; $n -lt 60; $n++) {
+              try {
+                $health = Invoke-RestMethod -Uri "http://127.0.0.1:8000/health" -TimeoutSec 2
+                if ($health.ready) { break }
+              } catch { Start-Sleep -Seconds 1 }
+            }
+            if (-not $health.ready) { throw "Service startup failed" }
+            $examples = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/examples"
+            $result = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/api/events" -ContentType "application/json" -Body (ConvertTo-Json -InputObject $examples)
+            if ($result.inserted -ne 3) { throw "Expected 3 events" }
+            Write-Output "Windows API scored 3 flows"
+          } finally { if (-not $app.HasExited) { Stop-Process -Id $app.Id } }
+
+  elastic:
+    needs: experiment
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: Hybrid-SIEM-project
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Prepare disposable stack
         run: |
           mkdir -p screens data/collector
-          chmod 777 data/collector
+          sudo chown 1000:1000 data/collector
+          chmod 755 data || true
+          docker compose --profile collector up -d --wait --wait-timeout 420 > docker.log 2>&1 &
+          echo $! > docker.pid
+          python -m pip install -q -r requirements.txt
+          python -m pip install -q -r requirements-cpu.txt
           python -m pip install -q playwright
+          wait "$(cat docker.pid)" || { tail -40 docker.log; exit 1; }
+      - name: Launch Elastic and local analyst service
+        run: |
           ES_URL=http://127.0.0.1:9200 python -m uvicorn app:app --host 127.0.0.1 --port 8000 > api.log 2>&1 &
-          docker compose --profile collector up -d --wait --wait-timeout 420
       - name: Check Logstash, Elasticsearch, Kibana and browser
         run: |
           python integration.py
           python ui_check.py
       - name: Verify test replay
+        if: always()
         run: python collect.py --replay 1000 --batch 200
       - name: Save UI evidence
         if: always()

@@ -107,6 +107,16 @@ class Trained(TestCase):
         self.assertEqual(scored["imputed"], ["sttl"])
         self.assertTrue(0 <= scored["risk"] <= 1)
 
+    def test_live_batch_parity(self):
+        clean = [Flow.model_validate(doc).record() for doc in self.client.get("/api/examples").json()]
+        offline = pd.DataFrame(clean)
+        offline[NUMERIC] = offline[NUMERIC].astype("float32")
+        expected = self.app.state.model.predict(offline)[0]
+        for i, row in enumerate(clean):
+            scored = self.client.post("/api/events", json=row).json()["decisions"][0]
+            actual = [m["score"] for m in scored["evidence"].values()] + [scored["risk"]]
+            np.testing.assert_allclose(actual, expected[i], atol=1e-5)
+
     def test_evaluation_consistency(self):
         report = self.client.get("/api/evaluation").json()
         d = report["data"]["partitions"]

@@ -8,3 +8,6 @@ artifacts/
 *.joblib
 .pytest_cache/
 .ipynb_checkpoints/
+package/
+screens/
+*.log
