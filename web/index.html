@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hybrid SIEM · Flow monitor</title><link rel="stylesheet" href="/ui/style.css">
+</head>
+<body>
+<header><div class="wrap mast">
+  <div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" fill="none" aria-hidden="true">
+  <path d="M18 2 32 10 32 26 18 34 4 26 4 10Z M4 10 18 18 32 10 M18 18 18 34" stroke="currentColor" stroke-width="2"/>
+  <circle cx="18" cy="18" r="4" fill="currentColor"/></svg>Hybrid SIEM</div>
+  <nav><button id="monitor" class="active">Monitor</button><button id="evaluation">Evaluation</button></nav>
+  <a href="/docs" target="_blank" rel="noopener">API docs ↗</a>
+</div></header>
+<main class="wrap">
+<div id="error" role="status" hidden></div>
+<section id="live">
+  <div class="title"><div><p id="state">Connecting</p><h1>Flow monitor</h1></div>
+    <div class="actions"><button id="demo">Load 3 demo flows</button>
+    <label class="primary" for="upload" tabindex="0">Import JSONL</label><input type="file" accept=".jsonl,.ndjson,.json" hidden id="upload"></div>
+  </div>
+  <div id="notice" role="status"></div>
+  <div class="summary">
+    <div><span>Flows received</span><strong id="total">—</strong></div>
+    <div><span>Alerts</span><strong id="alerts">—</strong></div>
+    <div><span>Peak risk</span><strong id="peak">—</strong></div>
+    <div><span>Risk distribution</span><div id="bins" aria-label="Counts by risk in tenths"></div></div>
+  </div>
+  <div class="layout">
+    <div class="box"><div class="filter">
+      <input id="search" aria-label="Search events" placeholder="Search IP, service, class or user">
+      <select id="mode" aria-label="Filter events"><option value="all">All flows</option><option value="alerts">Alerts only</option></select>
+      <select id="sort" aria-label="Sort events"><option value="time">Latest</option><option value="risk">Highest risk</option></select>
+    </div>
+    <div class="scroll"><table><thead><tr><th>Risk</th><th>Source → destination</th><th>Service</th><th>XGBoost class</th></tr></thead><tbody id="rows"></tbody></table>
+    <div id="empty">Submit a flow or load the synthetic examples to inspect a decision.</div></div>
+    <footer id="count"></footer></div>
+    <aside class="box" id="detail"><h2>Decision evidence</h2><p>Select a flow to inspect the three scores and their contributions.</p></aside>
+  </div>
+</section>
+<section id="results" hidden>
+  <div class="title"><div><p id="source"></p><h1>Model evaluation</h1></div>
+    <select id="test" aria-label="Test subset"><option value="all">All test flows</option><option value="known">Known families + benign</option><option value="unseen">Withheld families + benign</option></select>
+  </div>
+  <div class="box pad"><h2>Detector comparison</h2><p id="compare"></p><div class="scroll"><table id="metrics"></table></div></div>
+  <div class="layout"><div class="box pad"><h2>Detection by attack family</h2><p>Share of attack flows that triggered an alert. The two withheld families are marked.</p><div class="scroll"><table id="family"></table></div></div>
+  <aside class="box" id="timing"></aside></div>
+</section>
+</main>
+<script src="/ui/app.js"></script>
+</body></html>

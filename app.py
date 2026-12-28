@@ -59,6 +59,11 @@ def create_app(directory=None, database=None):
         return {"ready": True, "model": api.state.report["model_sha256"][:12],
                 "elastic_configured": api.state.elastic}
 
+    @api.get("/api/examples")
+    def examples():
+        source = BASE / "examples/flows.jsonl"
+        return [json.loads(line) for line in source.read_text(encoding="utf8").splitlines()]
+
     @api.post("/api/events")
     def ingest(events: Flow | list[Flow]):
         records = [events] if isinstance(events, Flow) else events
