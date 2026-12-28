@@ -21,6 +21,12 @@ python -m unittest -v
 python -m uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
+## Which numbers should I use?
+
+The console reads the model-specific measurements in `artifacts/metrics.json`. Use the adjacent `artifacts/RESULTS.md` for that model. Each training run records its source commit and model digest. Repeated CPU fits can change tree splits or graph scores and select a different weight combination when validation results are close. Preserve each model and report as a pair.
+
+The [initial experiment](experiments/RESULTS.md) is a fixed reference. A [second, independently trained package](https://github.com/else715/ai-siem-analyst/actions/runs/52327262993/job/161836888575) used the same split and seed. Its validation search chose 0.8/0.1/0.1 instead of 0.7/0.1/0.2, with overall F1 of 92.58% and withheld recall of 87.12%. Both runs reduced false positives relative to their respective XGBoost baselines at the cost of more misses. They reuse one test set and do not constitute independent external validation.
+
 ## Reference experiment
 
 The [recorded training run](https://github.com/else715/ai-siem-analyst/actions/runs/52325306122) used four verified raw exports of [UNSW-NB15 on Kaggle](https://www.kaggle.com/datasets/mrwellsdavid/unsw-nb15). After deduplication there were 1,313,731 training flows, 304,932 validation flows and 413,011 test flows. Backdoors and Shellcode appear only in testing. See the [complete results](experiments/RESULTS.md), [machine-readable measurements](experiments/reference.json) and [experimental protocol](METHODOLOGY.md).

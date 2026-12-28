@@ -140,7 +140,8 @@ async function submit(data) {
   $('error').hidden = true;
   const res = await json('/api/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
   $('notice').textContent = res.inserted + ' new flows · ' + res.duplicates + ' duplicate IDs skipped';
-  $('search').value = ''; $('mode').value = 'all'; selected = null;
+  // A submission can finish after the analyst starts a new search. Preserve filters.
+  selected = null;
   await load();
 }
 $('demo').onclick = async () => {

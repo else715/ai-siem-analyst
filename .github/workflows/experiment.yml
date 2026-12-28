@@ -107,7 +107,7 @@ jobs:
         run: |
           mkdir -p screens data/collector
           sudo chown 1000:1000 data/collector
-          chmod 755 data || true
+          chmod 755 data
           docker compose --profile collector up -d --wait --wait-timeout 420 > docker.log 2>&1 &
           echo $! > docker.pid
           python -m pip install -q -r requirements.txt

@@ -22,7 +22,7 @@ The raw four-file export retains endpoint pairs that are necessary for construct
 | Validation | 291,598 | 13,334 | 304,932 |
 | Test | 384,845 | 28,166 | 413,011 |
 
-The seed controls model fitting and graph sampling. It does not change the group partition. Change the held families for a separate sensitivity experiment. Never tune a model on the reference test scores.
+The measured numbers below describe the initial reference model. For a newly packaged model, use the co-located report in the artifacts directory. The seed controls model fitting and graph sampling. It does not change the group partition. Change the held families for a separate sensitivity experiment. Never tune a model on the reference test scores.
 
 ## Detection models
 

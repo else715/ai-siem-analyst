@@ -11,6 +11,7 @@ with sync_playwright() as p:
     page.on("pageerror", lambda err: failures.append(str(err)))
     page.goto("http://localhost:8000")
     page.locator("#demo").click()
+    page.locator("#notice").get_by_text("duplicate IDs skipped", exact=False).wait_for()
     page.locator("#rows tr").first.wait_for()
     page.locator("#search").fill("192.0.2.10")
     page.wait_for_function("document.querySelectorAll('#rows tr').length === 1")
@@ -35,8 +36,8 @@ with sync_playwright() as p:
     k.goto(KBN + "/app/dashboards#/view/" + BOARD, timeout=90000)
     try:
         k.get_by_text("Risk distribution", exact=False).first.wait_for(timeout=75000)
-        k.wait_for_timeout(7000)
-        print("Kibana text", k.locator("body").inner_text()[:1700])
+        k.wait_for_function("document.body.innerText.includes('192.0.2.10') && document.querySelectorAll('canvas').length >= 3", timeout=50000)
+        print("Kibana has three charts and a searchable event")
         assert k.locator("canvas").count() >= 3, "Vega panels did not render"
         assert "192.0.2.10" in k.locator("body").inner_text()
     finally:
