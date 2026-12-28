@@ -36,11 +36,15 @@ with sync_playwright() as p:
     k.goto(KBN + "/app/dashboards#/view/" + BOARD, timeout=90000)
     try:
         k.get_by_text("Risk distribution", exact=False).first.wait_for(timeout=75000)
-        k.wait_for_function("document.body.innerText.includes('192.0.2.10') && document.querySelectorAll('canvas').length >= 3", timeout=50000)
+        # Locator waits respect Kibana's CSP. Vega supports canvas and SVG renderers.
+        k.get_by_text("192.0.2.10", exact=False).first.wait_for(timeout=60000)
+        marks = k.locator("canvas.marks, svg.marks")
+        marks.nth(2).wait_for(state="visible", timeout=45000)
         print("Kibana has three charts and a searchable event")
-        assert k.locator("canvas").count() >= 3, "Vega panels did not render"
+        assert marks.count() >= 3, "Vega panels did not render"
         assert "192.0.2.10" in k.locator("body").inner_text()
     finally:
+        print("Kibana canvas / SVG counts", k.locator("canvas").count(), k.locator("svg.marks").count())
         print("Dashboard status", k.locator("body").inner_text()[:2400])
         k.screenshot(path="screens/kibana.png", full_page=True)
     browser.close()
