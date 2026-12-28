@@ -31,5 +31,11 @@ jobs:
       - run: python -m pip install -q -r requirements-cpu.txt
       - name: Check CPU dependencies
         run: python -c "import torch, xgboost, sklearn, fastapi; print(torch.__version__, xgboost.__version__)"
-      - name: Validate raw data and splits
-        run: python audit.py
+      - name: Fit, calibrate, evaluate and reload
+        run: python train.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hybrid-siem-trained
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 30
